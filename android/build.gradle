@@ -1,0 +1,67 @@
+// Configuration du projet racine
+buildscript {
+    ext {
+        // Version de l'outil de construction Android
+        buildToolsVersion = "34.0.0"
+        // Version minimale d'API Android prise en charge
+        minSdkVersion = 24
+        // Version de l'API de compilation
+        compileSdkVersion = 34
+        // Version cible de l'API Android
+        targetSdkVersion = 34
+        // Version du NDK
+        ndkVersion = "25.1.8937393"
+        // Version de Kotlin
+        kotlinVersion = "2.0.0"
+    }
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    
+    dependencies {
+        // Version mise à jour du plugin Android Gradle pour la compatibilité avec Gradle 8.13
+        classpath('com.android.tools.build:gradle:8.2.2')
+        // Plugin React Native Gradle
+        classpath('com.facebook.react:react-native-gradle-plugin:0.74.0')
+        // Plugin Kotlin
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+    }
+}
+
+// Configuration pour tous les projets
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+        
+        // Dépôt spécifique pour certains modules React Native
+        maven {
+            url "$rootDir/../node_modules/react-native/android"
+        }
+        maven {
+            url "$rootDir/../node_modules/jsc-android/dist"
+        }
+    }
+    
+    // Configuration pour résoudre les conflits de versions
+    configurations.all {
+        resolutionStrategy {
+            // Forcer la version de Kotlin
+            force "org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion"
+            force "org.jetbrains.kotlin:kotlin-stdlib-common:$kotlinVersion"
+            
+            // Mise à jour des dépendances pour éviter les conflits
+            force 'androidx.core:core-ktx:1.12.0'
+            force 'androidx.appcompat:appcompat:1.6.1'
+        }
+    }
+}
+
+// Application du plugin React Native
+apply plugin: "com.facebook.react.rootproject"
+
+// Désactiver temporairement le plugin Expo si non utilisé
+// apply plugin: "expo-root-project"

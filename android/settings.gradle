@@ -1,0 +1,64 @@
+// Configuration des dépôts pour les plugins
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+        // Dépôt pour les plugins React Native
+        maven {
+            url "$rootDir/../node_modules/react-native-gradle-plugin"
+        }
+    }
+    
+    // Configuration des versions des plugins
+    plugins {
+        id 'com.android.application' version '8.2.2' apply false
+        id 'com.android.library' version '8.2.2' apply false
+        id 'org.jetbrains.kotlin.android' version '2.0.0' apply false
+        id 'com.facebook.react' version '0.74.0' apply false
+    }
+}
+
+// Configuration de la résolution des dépendances
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+        
+        // Dépôts spécifiques pour React Native
+        maven {
+            url "$rootDir/../node_modules/react-native/android"
+        }
+        maven {
+            url "$rootDir/../node_modules/jsc-android/dist"
+        }
+        
+        // Dépôt pour les modules Expo (si utilisé)
+        maven {
+            url new File(['node', '--print', "require.resolve('expo/package.json')"].execute(null, rootDir).text.trim(), "../android")
+        }
+    }
+}
+
+// Configuration du projet racine
+rootProject.name = 'portfolio'
+
+// Inclure le module principal de l'application
+include ':app'
+
+// Configuration pour le module datetimepicker
+apply from: new File(["node", "--print", "require.resolve('@react-native-community/datetimepicker/package.json')"].execute(null, rootDir).text.trim(), "../android/datetimepicker.gradle")
+
+// Désactiver temporairement les imports automatiques problématiques
+def useExpoModules = [
+    file("../node_modules/expo/package.json").exists(),
+    System.getenv('EXPO_USE_LOCAL_CLI') != '0'
+].every { it }
+
+if (useExpoModules) {
+    apply from: new File(["node", "--print", "require.resolve('expo/package.json')"].execute(null, rootDir).text.trim(), "../scripts/autolinking.gradle")
+    useExpoModules()
+}
